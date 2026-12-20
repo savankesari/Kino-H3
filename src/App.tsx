@@ -39,6 +39,7 @@ function resolveInitialTab(): StudioNavTab {
   if (typeof window === 'undefined') return 'studio';
   const query = new URLSearchParams(window.location.search);
   const tab = query.get('tab');
+  if (tab === 'about') return 'specs';
   if (tab === 'storyboard' || tab === 'library' || tab === 'specs' || tab === 'studio') {
     return tab;
   }
@@ -386,7 +387,7 @@ export default function App() {
         />
       )}
 
-      {activeTab === 'specs' && <ModelSpecsView />}
+      {activeTab === 'specs' && <ModelSpecsView onOpenStudio={() => setActiveTab('studio')} />}
 
       <ScreeningLightbox
         clip={lightboxClip}

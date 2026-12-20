@@ -537,6 +537,7 @@ export function EdgeBlurMarqueeHero({
   // WebGL: null = not tried yet, false = not available (flat fallback).
   const [glOk, setGlOk] = useState<boolean | null>(null)
   const glRef = useRef<GLState | null>(null)
+  const isSoftwareGlRef = useRef(false)
   const atlasRef = useRef<{ cols: number; rows: number } | null>(null)
   const dirty = useRef(true)
   const kickRef = useRef<(() => void) | null>(null)
@@ -551,6 +552,17 @@ export function EdgeBlurMarqueeHero({
     if (!canvas) return
     const state = initGL(canvas)
     glRef.current = state
+    if (state) {
+      try {
+        const dbg = state.gl.getExtension("WEBGL_debug_renderer_info")
+        const renderer = String(
+          (dbg ? state.gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : state.gl.getParameter(state.gl.RENDERER)) || ""
+        )
+        isSoftwareGlRef.current = /swiftshader|llvmpipe|software/i.test(renderer)
+      } catch {
+        isSoftwareGlRef.current = false
+      }
+    }
     setGlOk(!!state)
     if (!state) {
       warnOnce("nogl", "WebGL is not available, showing the simple version without the edge effect.")
@@ -599,7 +611,8 @@ export function EdgeBlurMarqueeHero({
   }, [glOk, srcKey, safeRatio])
 
   // Everything the frame loop needs, refreshed on every render.
-  const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 1.5) : 1
+  const baseDpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 1.5) : 1
+  const dpr = isSoftwareGlRef.current ? 0.75 : baseDpr
   const params = {
     w: size.w,
     h: size.h,
@@ -641,6 +654,7 @@ export function EdgeBlurMarqueeHero({
     let raf = 0
     let alive = true
     let last = 0
+    let lastDraw = 0
 
     const draw = (time: number) => {
       const pr = paramsRef.current
@@ -725,8 +739,12 @@ export function EdgeBlurMarqueeHero({
     const loop = (time: number) => {
       if (!alive) return
       const moved = advance(time)
-      if (moved || dirty.current || paramsRef.current.wobble > 0) {
-        if (draw(time)) dirty.current = false
+      const minInterval = isSoftwareGlRef.current ? 150 : 0
+      if ((moved || dirty.current || paramsRef.current.wobble > 0) && (dirty.current || time - lastDraw >= minInterval)) {
+        if (draw(time)) {
+          dirty.current = false
+          lastDraw = time
+        }
       }
       raf = requestAnimationFrame(loop)
     }

@@ -12,7 +12,7 @@ const NAV_ITEMS: Array<{ id: StudioNavTab; label: string }> = [
   { id: 'studio', label: 'Studio' },
   { id: 'storyboard', label: 'Storyboard' },
   { id: 'library', label: 'Library' },
-  { id: 'specs', label: 'Model Specs' },
+  { id: 'specs', label: 'About & Guide' },
 ];
 
 export function TopBar({ activeTab, onSelectTab, onNewShot }: TopBarProps) {
@@ -47,8 +47,8 @@ export function TopBar({ activeTab, onSelectTab, onNewShot }: TopBarProps) {
               >
                 {item.id === 'specs' ? (
                   <>
-                    <span className="sm:hidden">Specs</span>
-                    <span className="hidden sm:inline">Model Specs</span>
+                    <span className="sm:hidden">About</span>
+                    <span className="hidden sm:inline">About &amp; Guide</span>
                   </>
                 ) : (
                   item.label
