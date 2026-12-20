@@ -1,0 +1,6 @@
+{
+  "name": "Kino H3",
+  "description": "Cinematic AI video and synchronized stereo audio generation studio built around MiniMaxAI/MiniMax-H3.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
